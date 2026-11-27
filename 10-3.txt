@@ -1,0 +1,96 @@
+#include <iostream>
+#include <string>
+#include <algorithm>
+using namespace std;
+
+class Sprite {
+    int level[16][16]; // 각 칸의 밝기 (0~4)
+
+    int charToLevel(char c) const {
+        if (c == ' ') return 0;
+        if (c == '.') return 1;
+        if (c == '+') return 2;
+        if (c == '#') return 3;
+        if (c == '@') return 4;
+        return 0;
+    }
+
+    char levelToChar(int lv) const {
+        const char table[5] = { ' ', '.', '+', '#', '@' };
+        return table[lv];
+    }
+
+public:
+    // 밝기가 모두 0인 빈 그림
+    Sprite() {
+        for (int r = 0; r < 16; ++r) {
+            for (int c = 0; c < 16; ++c) {
+                level[r][c] = 0;
+            }
+        }
+    }
+
+    // 길이 256의 텍스트로 초기화
+    Sprite(string art) {
+        for (int r = 0; r < 16; ++r) {
+            for (int c = 0; c < 16; ++c) {
+                int idx = r * 16 + c;
+                level[r][c] = (idx < (int)art.size()) ? charToLevel(art[idx]) : 0;
+            }
+        }
+    }
+
+    // 출력
+    void show() const {
+        for (int r = 0; r < 16; ++r) {
+            for (int c = 0; c < 16; ++c) {
+                cout << levelToChar(level[r][c]);
+            }
+            cout << '\n';
+        }
+    }
+
+    // ~a : 밝기 반전
+    Sprite operator~() const {
+        Sprite res;
+        for (int r = 0; r < 16; ++r) {
+            for (int c = 0; c < 16; ++c) {
+                res.level[r][c] = 4 - level[r][c];
+            }
+        }
+        return res;
+    }
+
+    // !a : 좌우 반전
+    Sprite operator!() const {
+        Sprite res;
+        for (int r = 0; r < 16; ++r) {
+            for (int c = 0; c < 16; ++c) {
+                res.level[r][c] = level[r][15 - c];
+            }
+        }
+        return res;
+    }
+
+    // -a : 상하 반전
+    Sprite operator-() const {
+        Sprite res;
+        for (int r = 0; r < 16; ++r) {
+            for (int c = 0; c < 16; ++c) {
+                res.level[r][c] = level[15 - r][c];
+            }
+        }
+        return res;
+    }
+
+    // a + b : 두 그림의 밝기를 더함 (최대 4)
+    Sprite operator+(const Sprite& other) const {
+        Sprite res;
+        for (int r = 0; r < 16; ++r) {
+            for (int c = 0; c < 16; ++c) {
+                res.level[r][c] = min(4, level[r][c] + other.level[r][c]);
+            }
+        }
+        return res;
+    }
+};
